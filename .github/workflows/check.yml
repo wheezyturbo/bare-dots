@@ -1,0 +1,58 @@
+name: Check dotfiles
+
+# Builds the desktop and starts it on a fake screen, on up-to-date Arch.
+# The checks themselves are in .github/ci/check.sh
+on:
+  pull_request:
+  push:
+    branches: [main]
+  workflow_dispatch:
+
+permissions:
+  contents: read
+
+concurrency:
+  group: check-${{ github.ref }}
+  cancel-in-progress: true
+
+jobs:
+  check:
+    runs-on: ubuntu-latest
+    container: archlinux:base-devel
+    timeout-minutes: 20
+    steps:
+      - name: Install what the checks need
+        run: |
+          pacman -Syu --noconfirm --needed \
+            git shellcheck pkgconf \
+            libx11 libxft libxinerama libxrandr libxext libxi libxcrypt \
+            gtk3 libnm libpulse \
+            xorg-server-xvfb xorg-xprop xorg-xset xdotool imagemagick \
+            dbus procps-ng psmisc rofi picom dunst kitty tmux neovim \
+            ttf-jetbrains-mono-nerd
+
+      - uses: actions/checkout@v4
+
+      - name: Files and scripts
+        run: sh .github/ci/check.sh files
+
+      - name: App configs
+        if: ${{ !cancelled() }}
+        run: sh .github/ci/check.sh configs
+
+      - name: Build dwm, dwmblocks, st, slock
+        id: build
+        if: ${{ !cancelled() }}
+        run: sh .github/ci/check.sh build
+
+      - name: Start the desktop and use it
+        if: ${{ !cancelled() && steps.build.outcome == 'success' }}
+        run: sh .github/ci/check.sh desktop
+
+      - name: Keep the screenshots and logs
+        if: ${{ !cancelled() }}
+        uses: actions/upload-artifact@v4
+        with:
+          name: desktop
+          path: /tmp/desktop
+          if-no-files-found: ignore
