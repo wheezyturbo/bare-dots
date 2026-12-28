@@ -19,7 +19,7 @@ dbus-update-activation-environment --all
 
 # ---- Autostart ----
 # Kill existing instances
-killall -q dwmblocks dunst picom
+killall -q dwmblocks dunst picom nm-applet
 
 # Wait for processes to die
 while pgrep -x dwmblocks >/dev/null; do sleep 0.1; done

@@ -1,32 +1,42 @@
 #!/bin/sh
 # sb-network — WiFi SSID + signal / Ethernet / disconnected
 
-# Check ethernet first (priority)
-eth_dev=$(nmcli -t -f TYPE,STATE,DEVICE dev 2>/dev/null | grep '^ethernet:connected' | head -1 | cut -d: -f3)
+# Find default interface from local routing table info
+iface=$(awk '$2 == "00000000" {print $1; exit}' /proc/net/route)
 
-if [ -n "$eth_dev" ]; then
-    printf "󰈀 %s" "$eth_dev"
+if [ -z "$iface" ]; then
+    printf "󰤭 Off"
     exit 0
 fi
 
-# Check WiFi
-wifi_info=$(nmcli -t -f active,ssid,signal dev wifi 2>/dev/null | grep '^yes:')
-if [ -n "$wifi_info" ]; then
-    ssid=$(echo "$wifi_info" | cut -d: -f2)
-    signal=$(echo "$wifi_info" | cut -d: -f3)
+# Handle Ethernet
+if echo "$iface" | grep -qE "^(en|eth)"; then
+    printf "󰈀 %s" "$iface"
+    exit 0
+fi
 
-    if [ "$signal" -ge 80 ] 2>/dev/null; then
-        icon="󰤥"
-    elif [ "$signal" -ge 60 ] 2>/dev/null; then
-        icon="󰤢"
-    elif [ "$signal" -ge 40 ] 2>/dev/null; then
-        icon="󰤟"
+# Handle WiFi
+if echo "$iface" | grep -qE "^(wl|wlan)"; then
+    ssid=$(iwgetid -r "$iface" 2>/dev/null)
+    [ -z "$ssid" ] && ssid="Connected"
+    
+    # Query signal quality from /proc/net/wireless
+    sig_val=$(awk -v dev="$iface:" '$1 == dev {print int($3)}' /proc/net/wireless)
+    if [ -n "$sig_val" ] && [ "$sig_val" -gt 0 ]; then
+        if [ "$sig_val" -ge 55 ]; then
+            icon="󰤥"
+        elif [ "$sig_val" -ge 40 ]; then
+            icon="󰤢"
+        elif [ "$sig_val" -ge 25 ]; then
+            icon="󰤟"
+        else
+            icon="󰤯"
+        fi
     else
-        icon="󰤯"
+        icon="󰤥"
     fi
-
     printf "%s %s" "$icon" "$ssid"
     exit 0
 fi
 
-printf "󰤭 Off"
+printf "󰈀 %s" "$iface"
