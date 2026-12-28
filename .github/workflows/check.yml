@@ -31,7 +31,7 @@ jobs:
             dbus procps-ng psmisc rofi picom dunst kitty tmux neovim \
             ttf-jetbrains-mono-nerd
 
-      - uses: actions/checkout@v4
+      - uses: actions/checkout@v5
 
       - name: Files and scripts
         run: sh .github/ci/check.sh files
@@ -51,7 +51,7 @@ jobs:
 
       - name: Keep the screenshots and logs
         if: ${{ !cancelled() }}
-        uses: actions/upload-artifact@v4
+        uses: actions/upload-artifact@v6
         with:
           name: desktop
           path: /tmp/desktop

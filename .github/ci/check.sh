@@ -220,7 +220,7 @@ session() {
         sleep 0.05
     done
     sleep 1
-    if [ "$(pgrep -x dwm)" = "$before" ]; then ok "dwm survives layout, tag and focus keys"
+    if [ -n "$before" ] && [ "$(pgrep -x dwm)" = "$before" ]; then ok "dwm survives layout, tag and focus keys"
     else bad "dwm crashed on a layout, tag or focus key"; fi
 
     if have dwm-panel; then
