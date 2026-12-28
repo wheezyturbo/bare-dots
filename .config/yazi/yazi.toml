@@ -1,0 +1,91 @@
+[mgr]
+show_hidden = true
+linemode = "size_and_mtime"
+
+[preview]
+image_filter = "triangle"  # resampling filter: nearest, triangle, catmull-rom, mitchell, lanczos3
+image_quality = 75
+sixel_fraction = 15
+ueberzug_scale = 1
+ueberzug_offset_x = 0
+ueberzug_offset_y = 0
+
+# ─── Openers ───────────────────────────────────────────────────────────────────
+[opener]
+
+# Text / code → Neovim (blocking, so the terminal waits)
+edit = [
+    { run = 'nvim %s', block = true, desc = "Neovim", for = "unix" },
+]
+
+# Images → system default (e.g. imv, feh, eog …)
+open_image = [
+    { run = 'xdg-open %s1', orphan = true, desc = "System viewer", for = "linux" },
+]
+
+# Video → mpv
+open_video = [
+    { run = 'mpv %s', orphan = true, desc = "mpv", for = "linux" },
+    { run = 'xdg-open %s1', orphan = true, desc = "System default", for = "linux" },
+]
+
+# Audio → mpv (or your preferred player)
+open_audio = [
+    { run = 'mpv %s', orphan = true, desc = "mpv", for = "linux" },
+    { run = 'xdg-open %s1', orphan = true, desc = "System default", for = "linux" },
+]
+
+# PDF / documents → system default (e.g. zathura, evince)
+open_pdf = [
+    { run = 'xdg-open %s1', orphan = true, desc = "System viewer", for = "linux" },
+]
+
+# Archives → extract with unar, or open with system default
+open_archive = [
+    { run = 'xdg-open %s1', orphan = true, desc = "System default", for = "linux" },
+]
+
+# Catch-all system opener
+system = [
+    { run = 'xdg-open %s1', orphan = true, desc = "System default", for = "linux" },
+]
+
+# ─── Open Rules ────────────────────────────────────────────────────────────────
+[open]
+prepend_rules = [
+    # Text / source code → Neovim
+    { mime = "text/*",                       use = ["edit", "system"] },
+    { mime = "application/json",             use = ["edit", "system"] },
+    { mime = "application/javascript",       use = ["edit", "system"] },
+    { mime = "application/x-shellscript",    use = ["edit", "system"] },
+    { mime = "application/xml",              use = ["edit", "system"] },
+    { mime = "application/toml",             use = ["edit", "system"] },
+    { mime = "application/yaml",             use = ["edit", "system"] },
+
+    # Images → image viewer
+    { mime = "image/*",                      use = ["open_image", "system"] },
+
+    # Video → mpv
+    { mime = "video/*",                      use = ["open_video", "system"] },
+
+    # Audio → mpv
+    { mime = "audio/*",                      use = ["open_audio", "system"] },
+
+    # PDF / office documents
+    { mime = "application/pdf",              use = ["open_pdf", "system"] },
+    { mime = "application/msword",           use = ["open_pdf", "system"] },
+    { mime = "application/vnd.*",            use = ["open_pdf", "system"] },
+
+    # Archives
+    { mime = "application/zip",              use = ["open_archive", "system"] },
+    { mime = "application/x-tar",           use = ["open_archive", "system"] },
+    { mime = "application/x-bzip2",         use = ["open_archive", "system"] },
+    { mime = "application/x-xz",            use = ["open_archive", "system"] },
+    { mime = "application/gzip",             use = ["open_archive", "system"] },
+    { mime = "application/zstd",             use = ["open_archive", "system"] },
+    { mime = "application/x-7z-compressed", use = ["open_archive", "system"] },
+    { mime = "application/x-rar",           use = ["open_archive", "system"] },
+
+    # Fallback: anything else → system default
+    { mime = "*/*", use = ["system", "edit"] },
+]
